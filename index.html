@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Não Pode</title>
+<title>Jogos em Grupo</title>
 <style>
-:root{--bg:#faf6ef;--card:#fff;--ink:#22201c;--mut:#6f6a60;--pri:#e4572e;--ok:#2e9e5b;--bad:#c93a3a;--line:#e5dfd3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17150f;--card:#241f17;--ink:#f3eee3;--mut:#a39c8c;--line:#3a3328}}
-:root[data-theme="dark"]{--bg:#17150f;--card:#241f17;--ink:#f3eee3;--mut:#a39c8c;--line:#3a3328}
+:root{--bg:#f3f8ff;--card:#fff;--ink:#0f2540;--mut:#5b7089;--pri:#2563eb;--ok:#16a34a;--bad:#dc2626;--line:#dbe6f5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1220;--card:#121c30;--ink:#e8f0ff;--mut:#8ea3c4;--line:#22304a}}
+:root[data-theme="dark"]{--bg:#0b1220;--card:#121c30;--ink:#e8f0ff;--mut:#8ea3c4;--line:#22304a}
 *{box-sizing:border-box}html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;justify-content:center}
 main{width:100%;max-width:460px;padding:16px;display:flex;flex-direction:column;gap:14px}
@@ -28,13 +28,20 @@ button.ok{background:var(--ok)}button.bad{background:var(--bad)}button.ghost{bac
 .hide{display:none!important}.big{font-size:20px;text-align:center}
 .rules{font-size:14px;color:var(--mut);line-height:1.5;margin:0;padding-left:18px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chip{background:var(--bg);color:var(--ink);border:2px solid var(--line);padding:10px 14px;border-radius:999px}.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}.chip small{opacity:.7;font-weight:400}.emo{text-align:center;font-size:36px;animation:fl 2.4s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-6px)}}details summary{cursor:pointer;color:var(--mut);margin-top:12px}
+.gcard{display:flex;gap:14px;align-items:center;text-align:left;width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:16px;margin-bottom:12px;border-radius:16px;box-shadow:0 2px 12px rgba(37,99,235,.10)}.gcard span{font-size:34px}.gcard small{display:block;color:var(--mut);font-weight:400;margin-top:2px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cell{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 6px;text-align:center;font-weight:600}.back{align-self:flex-start;padding:8px 14px}h2{margin:8px 0}
+main{gap:20px}.chips{gap:12px 10px}.row{gap:14px}.score{gap:14px}.panel{padding:20px}button{min-height:48px}.chip{padding:12px 16px}.gcard{margin-bottom:16px}label{margin:16px 0 8px}.rules li{margin-bottom:6px}
 </style>
 </head>
 <body>
 <main>
-<h1>Não <span>Pode</span></h1>
+<button class='ghost back hide' id='back' onclick='home()'>← Jogos</button>
+<h1 id='ttl'>Jogos <span>em Grupo</span></h1>
+<section id='hub'><p class='sub'>Escolha um jogo para começar</p><p></p>
+<button class='gcard' onclick='openGame("tabu")'><span>🤐</span><div><b>Não Pode</b><small>Descreva a palavra sem falar as proibidas</small></div></button>
+<button class='gcard' onclick='openGame("cam")'><span>🦎</span><div><b>Camaleão</b><small>Descubra quem não sabe a palavra secreta</small></div></button>
+<button class='gcard' onclick='openGame("qs")'><span>🤔</span><div><b>Quem Sou Eu</b><small>Celular na testa e perguntas de sim ou não</small></div></button></section>
 
-<section id="setup" class="panel">
+<section id="setup" class="panel hide">
 <div class="emo">🤐 🙊 ⏱️ 🎯</div>
 <p class="sub">Faça seu time adivinhar sem dizer as palavras proibidas.</p>
 <label>Escolha os temas (pode marcar vários)</label><div id="chips" class="chips"></div>
@@ -46,7 +53,7 @@ button.ok{background:var(--ok)}button.bad{background:var(--bad)}button.ghost{bac
 <details><summary>Como jogar</summary><ul class="rules">
 <li>Duas equipes se alternam; um passador por vez descreve a palavra da carta.</li>
 <li>Não vale dizer as 5 palavras proibidas, plurais, abreviações, gestos ou sons.</li>
-<li>Acertou: +1 ponto. Errou (falou uma proibida): -1 ponto, avisado pelo time rival.</li>
+<li>Acertou: +1 ponto. Não Pode (falou uma proibida): o time rival ganha 1 ponto.</li>
 <li>Vence quem chegar primeiro à meta. Empate: quem pulou menos cartas.</li>
 </ul></details>
 </section>
@@ -56,11 +63,24 @@ button.ok{background:var(--ok)}button.bad{background:var(--bad)}button.ghost{bac
 <div class="timer" id="tmr">60</div>
 <div id="card" class="hide"><div class="word" id="w"></div><div class="taboo" id="f"></div></div>
 <div id="ready" class="panel big"></div>
-<div id="acts" class="row hide"><button class="ok" onclick="hit(1)">✔ Acertou</button><button class="bad" onclick="hit(-1)">✖ Errou</button><button class="ghost" onclick="skip()">Pular</button></div>
+<div id="acts" class="row hide"><button class="ok" onclick="hit(1)">✔ Acertou</button><button class="bad" onclick="foul()">✖ Não Pode</button><button class="ghost" onclick="skip()">Pular</button></div>
 <button id="go" onclick="turn()">Iniciar rodada</button>
 </section>
 
-<section id="end" class="panel big hide"><div id="win"></div><p></p><button onclick="location.reload()">Jogar de novo</button></section>
+<section id='cam' class='hide'>
+<div id='c0' class='panel'><label>Jogadores (3 a 12)</label><input id='cn' type='number' value='5' min='3' max='12'><label>Tema</label><div id='cth' class='chips'></div><p></p><button style='width:100%' onclick='camStart()'>Distribuir palavras</button>
+<details><summary>Como jogar</summary><ul class='rules'><li>Todos veem a mesma lista de 16 palavras; uma delas é a secreta.</li><li>O celular passa de mão em mão: cada um vê a palavra em segredo, menos o Camaleão.</li><li>Na sua vez, diga UMA dica: sutil para o Camaleão não descobrir, mas clara para os outros.</li><li>Depois todos votam em quem é o Camaleão. Se for pego, ele ainda ganha se acertar a palavra.</li></ul></details></div>
+<div id='c1' class='panel big hide'></div>
+<div id='c2' class='hide'><div class='panel big' id='cinfo'></div><p></p><div id='cgrid' class='grid'></div><p></p><button id='crev' style='width:100%' onclick='camReveal()'>Revelar o Camaleão</button><p></p><button class='ghost' style='width:100%' onclick='camNew()'>Nova rodada</button></div>
+</section>
+<section id='qs' class='hide'>
+<div id='q0' class='panel'><div class='row'><div><label>Jogadores</label><input id='qn' type='number' value='4' min='2' max='10'></div><div><label>Tempo (seg)</label><input id='qt' type='number' value='60' min='20' max='180'></div></div><label>Tema</label><div id='qth' class='chips'></div><p></p><button style='width:100%' onclick='qsStart()'>Começar</button>
+<details><summary>Como jogar</summary><ul class='rules'><li>O jogador da vez segura o celular na testa, sem ver a tela.</li><li>Os outros leem a palavra e respondem às perguntas dele só com sim ou não (ou fazem mímica).</li><li>Acertou: +1 ponto e vem a próxima palavra. Pode pular se travar.</li><li>Vence quem somar mais pontos nas rodadas.</li></ul></details></div>
+<div id='q1' class='hide'><div class='timer' id='qtm'>60</div><div id='qgo' class='panel big'><div id='qinfo'></div><p></p><button style='width:100%' onclick='qsPlay()'>Começar rodada</button></div>
+<div id='qplay' class='hide'><div class='word' id='qw' style='border-radius:16px;font-size:36px;padding:40px 18px'></div><p></p><div class='row'><button class='ok' onclick='qsHit(1)'>✔ Acertou</button><button class='ghost' onclick='qsHit(0)'>Pular</button><button class='bad' onclick='qsEnd()'>Parar</button></div></div></div>
+<div id='q2' class='panel big hide'><div id='qres'></div><p></p><div class='row'><button onclick='qsNext()'>Próximo jogador</button><button class='ghost' onclick='home()'>Encerrar</button></div></div>
+</section>
+<section id="end" class="panel big hide"><div id="win"></div><p></p><button onclick="home()">Jogar de novo</button></section>
 </main>
 <script>
 // Formato: PALAVRA:proibida1,proibida2,proibida3,proibida4,proibida5
@@ -91,7 +111,75 @@ function pickDeck(){
 }
 var NEW={"🍕 Comida":"ARROZ:feijão,grão,branco,cozinhar,prato|FEIJÃO:arroz,preto,panela,caldo,grão|MACARRÃO:massa,espaguete,molho,italiano,fio|LASANHA:massa,queijo,camada,forno,molho|OVO:galinha,gema,clara,frito,casca|BANANA:fruta,amarela,casca,macaco,prata|MORANGO:fruta,vermelho,creme,doce,semente|LARANJA:suco,fruta,cor,casca,cítrica|MELANCIA:verde,fruta,verão,semente,vermelha|ABACATE:fruta,verde,guacamole,vitamina,caroço|LIMÃO:azedo,fruta,caipirinha,suco,verde|CAIPIRINHA:cachaça,limão,gelo,bebida,açúcar|CERVEJA:gelada,bar,álcool,lata,chope|VINHO:uva,taça,tinto,garrafa,rolha|PÃO DE QUEIJO:Minas,queijo,forno,massa,mineiro|BRIGADEIRO:leite condensado,bolinha,granulado,festa,doce|PUDIM:doce,leite,calda,flan,sobremesa|BOLO:forno,aniversário,massa,fatia,vela|COXINHA:frango,salgado,massa,frita,festa|PASTEL:feira,frito,massa,queijo,caldo de cana|SANDUÍCHE:pão,recheio,lanche,presunto,queijo|SOPA:prato,quente,colher,caldo,inverno|SALADA:alface,verde,tomate,molho,legume|BATATA FRITA:frita,óleo,palito,sal,lanche|MAIONESE:molho,ovo,branco,sanduíche,tempero|KETCHUP:tomate,vermelho,molho,sachê,batata|MEL:abelha,doce,favo,amarelo,colmeia|LEITE:vaca,copo,branco,caixa,bebida|IOGURTE:leite,pote,sabor,gelado,colher|SALSICHA:cachorro-quente,pão,carne,molho,hot dog|TAPIOCA:goma,mandioca,recheio,coco,nordeste|AÇAÍ:roxo,tigela,granola,Amazônia,fruta|PIMENTA:ardida,picante,vermelha,língua,queimar|SAL:sabor,mar,tempero,salgado,mesa|AÇÚCAR:doce,branco,café,cana,adoçar|CHICLETE:mascar,bola,goma,boca,doce","🏠 Dia a dia":"CHAVE:porta,abrir,trancar,fechadura,molho|PORTA:abrir,fechar,casa,chave,maçaneta|JANELA:vidro,abrir,casa,cortina,ver|CAMA:dormir,colchão,travesseiro,quarto,lençol|TRAVESSEIRO:cama,cabeça,dormir,fronha,macio|SOFÁ:sala,sentar,almofada,assistir,estofado|FOGÃO:cozinha,panela,fogo,chama,gás|PANELA:cozinhar,fogão,tampa,comida,cabo|GARFO:faca,comer,prato,talher,pontas|COLHER:sopa,talher,comer,prato,sobremesa|ESCOVA DE DENTE:pasta,boca,cerdas,limpar,manhã|SABONETE:banho,espuma,cheiro,limpar,sabão|TOALHA:secar,banho,enxugar,molhado,pano|SHAMPOO:cabelo,lavar,espuma,banho,frasco|PERFUME:cheiro,aroma,borrifar,frasco,fragrância|MAQUIAGEM:batom,rosto,base,pintar,cílios|BATOM:lábios,vermelho,maquiagem,boca,pintar|CARTEIRA:dinheiro,bolso,documento,cartão,couro|CARTÃO:crédito,débito,banco,passar,compra|ÔNIBUS:ponto,motorista,passagem,coletivo,rodoviária|METRÔ:trem,estação,subterrâneo,vagão,linha|TÁXI:corrida,motorista,carro,amarelo,passageiro|UBER:app,corrida,motorista,carro,passageiro|CARONA:carro,levar,amigo,boleia,dar|ESTACIONAMENTO:carro,vaga,pagar,parar,garagem|SEMÁFORO:vermelho,verde,sinal,amarelo,cruzamento|FILA:esperar,pessoa,banco,sequência,vez|BOLETO:pagar,conta,banco,código,vencimento|CONTA DE LUZ:energia,pagar,mês,fatura,lâmpada|INTERNET:rede,navegar,site,conexão,online|CARREGADOR:celular,tomada,cabo,bateria,energia|TOMADA:plugue,energia,parede,ligar,fio|LÂMPADA:luz,acender,queimar,teto,energia|VASSOURA:varrer,chão,limpar,cabo,lixo|LIXO:jogar,saco,rua,sujeira,caminhão|MÁQUINA DE LAVAR:roupa,lavar,sabão,água,centrifugar|FERRO DE PASSAR:roupa,amassada,quente,passar,tábua|DESPERTADOR:acordar,hora,tocar,manhã,alarme","🎉 Festas e lazer":"FESTA:convidado,música,dançar,balada,comemorar|BALADA:noite,dançar,música,boate,festa|BALÃO:festa,ar,encher,estourar,gás|VELA:bolo,aniversário,soprar,fogo,cera|CONVITE:festa,casamento,enviar,data,convidar|FOGOS DE ARTIFÍCIO:réveillon,estourar,luz,céu,noite|RÉVEILLON:ano novo,meia-noite,festa,virada,fogos|PÁSCOA:coelho,ovo,chocolate,domingo,Jesus|HALLOWEEN:abóbora,fantasia,doce,terror,outubro|FESTA JUNINA:quadrilha,fogueira,caipira,São João,milho|PRESENTE:embrulho,aniversário,ganhar,dar,laço|VIAGEM:mala,passagem,destino,hotel,turismo|MALA:viagem,roupa,aeroporto,zíper,levar|HOTEL:hospedagem,quarto,diária,recepção,viajar|PASSAPORTE:viagem,país,documento,carimbo,exterior|PARQUE:árvore,passear,crianças,grama,brinquedo|MONTANHA-RUSSA:parque,radical,carrinho,gritar,altura|CIRCO:palhaço,picadeiro,lona,malabarista,trapézio|PALHAÇO:circo,nariz,riso,engraçado,vermelho|TEATRO:peça,palco,ator,plateia,cortina|SHOW:cantor,ingresso,palco,música,banda|BANDA:música,show,cantor,guitarra,bateria|DANÇA:ritmo,música,passo,bailarino,dançar|KARAOKÊ:cantar,microfone,música,letra,bar|VIDEOGAME:jogar,console,controle,fase,tela|XADREZ:rei,tabuleiro,peça,peão,rainha|BARALHO:cartas,jogar,naipe,mesa,copas|PESCARIA:peixe,vara,rio,anzol,isca|FOTO:câmera,tirar,imagem,álbum,selfie|SELFIE:foto,celular,tirar,rosto,câmera|PIQUENIQUE:grama,cesta,comida,parque,toalha","👤 Profissões":"PROFESSOR:aula,escola,aluno,ensinar,quadro|ADVOGADO:tribunal,lei,juiz,processo,defender|JUIZ:tribunal,sentença,lei,julgar,martelo|POLICIAL:prender,delegacia,viatura,arma,farda|ENFERMEIRA:hospital,paciente,injeção,cuidar,médico|ENGENHEIRO:obra,projeto,construir,cálculo,prédio|ARQUITETO:casa,planta,projeto,desenhar,prédio|PEDREIRO:obra,tijolo,cimento,construir,parede|PADEIRO:pão,padaria,forno,massa,madrugada|AÇOUGUEIRO:carne,faca,boi,açougue,cortar|GARÇOM:restaurante,mesa,pedido,bandeja,servir|COZINHEIRO:comida,cozinha,chef,panela,fogão|MOTORISTA:carro,dirigir,volante,habilitação,estrada|PILOTO:avião,voar,cabine,comandante,corrida|CARTEIRO:carta,correio,entregar,encomenda,bolsa|JORNALISTA:notícia,repórter,matéria,jornal,entrevista|FOTÓGRAFO:foto,câmera,imagem,lente,clicar|CANTOR:música,voz,show,microfone,cantar|ATOR:filme,novela,personagem,teatro,papel|PROGRAMADOR:código,computador,software,sistema,programar|JARDINEIRO:planta,jardim,regar,flor,grama|FAXINEIRA:limpar,casa,vassoura,diarista,faxina|VETERINÁRIO:animal,cachorro,gato,clínica,bicho|PSICÓLOGO:mente,terapia,consultório,paciente,conversar|MECÂNICO:carro,oficina,motor,peça,consertar|ELETRICISTA:luz,fio,energia,tomada,choque|SOLDADO:exército,guerra,farda,arma,quartel|CHEFE:trabalho,empresa,patrão,mandar,líder|ESTAGIÁRIO:empresa,aprender,estágio,jovem,faculdade","🐾 Bichos e aventura":"CAVALO:montar,galope,fazenda,sela,égua|VACA:leite,boi,pasto,fazenda,mugir|PORCO:chiqueiro,lama,rosa,carne,fazenda|GALINHA:ovo,penas,galo,fazenda,cacarejar|PATO:lagoa,quá,penas,bico,água|COBRA:veneno,rastejar,réptil,picada,serpente|JACARÉ:rio,dentes,réptil,couro,pântano|MACACO:banana,árvore,primata,selva,pular|LEÃO:juba,rei,selva,felino,rugir|ELEFANTE:tromba,grande,orelha,presas,cinza|GIRAFA:pescoço,alta,manchas,savana,folhas|ZEBRA:listras,preto,cavalo,savana,branco|URSO:mel,pelúcia,floresta,garras,hibernar|LOBO:uivo,matilha,lua,floresta,selvagem|BORBOLETA:asas,colorida,lagarta,voar,inseto|ABELHA:mel,ferrão,colmeia,zumbido,inseto|ARANHA:teia,oito,pernas,veneno,inseto|BARATA:nojo,inseto,casa,chinelo,voar|MOSQUITO:dengue,picada,zumbido,sangue,repelente|BALEIA:mar,gigante,jubarte,oceano,mamífero|GOLFINHO:mar,inteligente,saltar,oceano,mamífero|PINGUIM:gelo,frio,Antártida,preto,ave|CORUJA:noite,olhos,ave,sábia,penas|PAPAGAIO:falar,verde,ave,repetir,penas|DINOSSAURO:extinto,T-Rex,fóssil,gigante,pré-história|UNICÓRNIO:chifre,cavalo,mágico,fantasia,arco-íris|DRAGÃO:fogo,asas,medieval,cavaleiro,voar|SEREIA:mar,metade,peixe,cantar,cauda|BRUXA:vassoura,feitiço,poção,chapéu,Halloween|PRINCESA:castelo,rainha,conto,coroa,príncipe|ZUMBI:morto,cérebro,apocalipse,andar,filme|ILHA:mar,deserta,água,cercada,náufrago|FLORESTA:árvores,mata,verde,selva,animais|DESERTO:areia,sol,camelo,calor,seco|CAVERNA:gruta,escura,morcego,pedra,buraco","🇧🇷 Brasil":"SAMBA:carnaval,dança,ritmo,pandeiro,escola|FEIJOADA:feijão,preto,sábado,carne,porco|PÃO DE AÇÚCAR:Rio,bondinho,morro,cartão-postal,Urca|CRISTO REDENTOR:Rio,estátua,braços,Corcovado,monumento|AMAZÔNIA:floresta,rio,selva,Norte,Manaus|PANTANAL:Mato Grosso,jacaré,alagado,pássaros,onça|CATARATAS:Foz,Iguaçu,cachoeira,Paraná,água|CURITIBA:Paraná,capital,frio,pinhão,Jardim Botânico|RIO DE JANEIRO:cidade maravilhosa,praia,Copacabana,Cristo,carioca|SÃO PAULO:garoa,metrópole,Paulista,paulista,capital|SALVADOR:Bahia,pelourinho,axé,baiano,capital|PELÉ:rei,futebol,camisa 10,Santos,craque|NEYMAR:futebol,craque,camisa 10,seleção,PSG|SELEÇÃO:amarelinha,Brasil,Copa,futebol,time|COPA DO MUNDO:futebol,seleção,taça,mundial,quatro anos|REAL:dinheiro,moeda,Brasil,nota,centavo|CACHAÇA:pinga,cana,bebida,alambique,caipirinha|GUARANÁ:refrigerante,bebida,Amazônia,fruta,antártica|CHIMARRÃO:erva-mate,cuia,gaúcho,quente,Sul|GAÚCHO:Rio Grande do Sul,churrasco,chimarrão,Sul,pampa|BAIANO:Bahia,Salvador,acarajé,axé,nordestino|MINEIRO:Minas,queijo,pão de queijo,uai,Belo Horizonte|CARIOCA:Rio,praia,chiado,Copacabana,sotaque|NORDESTE:sertão,calor,Bahia,Recife,região|SERTÃO:seca,Nordeste,cangaço,sol,árido|FORRÓ:Nordeste,sanfona,dança,São João,zabumba|CAPOEIRA:luta,dança,berimbau,roda,Bahia|FAVELA:morro,comunidade,barraco,periferia,Rio|FUSCA:carro,Volkswagen,antigo,besouro,redondo|BRASIL:país,Brasília,verde,amarelo,América|ONÇA:pintada,selva,felino,Pantanal,pintas|SAUDADE:sentir,falta,português,palavra,lembrar","⚽ Esportes":"BASQUETE:cesta,bola,quadra,NBA,quicar|VÔLEI:rede,bola,quadra,saque,cortada|NATAÇÃO:piscina,nadar,água,medalha,braçada|TÊNIS:raquete,quadra,bola,rede,Wimbledon|GOLFE:taco,buraco,campo,bola,green|BOXE:luta,luvas,ringue,soco,nocaute|JUDÔ:luta,quimono,faixa,tatame,Japão|SKATE:rodas,manobra,prancha,pista,rua|SURFE:onda,prancha,mar,praia,pegar|GOL:bola,rede,traves,marcar,comemorar|PÊNALTI:chute,goleiro,falta,marca,gol|CARTÃO VERMELHO:expulso,juiz,falta,futebol,jogador|ÁRBITRO:apito,juiz,jogo,falta,campo|TORCIDA:estádio,torcer,time,arquibancada,grito|ESTÁDIO:jogo,torcida,campo,Maracanã,arquibancada|MARACANÃ:Rio,estádio,futebol,final,campo|OLIMPÍADAS:medalha,quatro anos,atletas,jogos,país|MEDALHA:ouro,prata,bronze,pódio,prêmio|MARATONA:correr,42,quilômetros,corrida,maratonista|YOGA:alongar,postura,respirar,meditação,tapete|PILATES:aula,postura,alongamento,aparelho,corpo|CICLISMO:bicicleta,pedalar,pista,Tour,capacete|FÓRMULA 1:corrida,carro,pista,piloto,Interlagos|ALPINISMO:montanha,escalar,corda,topo,Everest|BOLICHE:pinos,bola,pista,strike,derrubar|SINUCA:taco,mesa,bola,bar,caçapa|PING-PONG:mesa,raquete,bolinha,rede,tênis de mesa|ESQUI:neve,montanha,esquiar,gelo,pista","🧰 Objetos":"TESOURA:cortar,papel,lâmina,cabelo,costurar|MARTELO:prego,bater,ferramenta,madeira,juiz|CHAVE DE FENDA:parafuso,ferramenta,girar,apertar,cabo|PREGO:martelo,madeira,parede,ferro,pregar|CORDA:amarrar,nó,pular,puxar,barbante|CADEIRA:sentar,mesa,quatro pés,assento,encosto|MESA:cadeira,comer,quatro pés,tampo,jantar|GAVETA:abrir,móvel,guardar,puxador,armário|ARMÁRIO:roupa,guardar,porta,quarto,cabide|CABIDE:roupa,pendurar,armário,gancho,camisa|CHINELO:pé,havaianas,sandália,praia,dedo|SAPATO:pé,calçar,cadarço,sola,couro|MEIA:pé,calçar,par,algodão,furo|CAMISA:botão,roupa,manga,colarinho,vestir|CALÇA:jeans,perna,roupa,bolso,vestir|BONÉ:cabeça,aba,chapéu,sol,time|CHAPÉU:cabeça,aba,sol,cowboy,cartola|ANEL:dedo,casamento,joia,ouro,aliança|COLAR:pescoço,joia,corrente,pingente,pérola|BOLSA:mulher,alça,carregar,carteira,couro|LANTERNA:luz,pilha,escuro,acender,bateria|PILHA:bateria,controle,energia,carga,gastar|CONTROLE REMOTO:TV,botão,canal,pilha,zapear|VENTILADOR:ar,calor,hélice,vento,girar|AR-CONDICIONADO:frio,gelado,calor,refrigerar,parede|MICRO-ONDAS:esquentar,comida,cozinha,pipoca,prato|LIQUIDIFICADOR:vitamina,suco,bater,copo,lâmina|ASPIRADOR:poeira,limpar,sugar,chão,tapete|BALANÇA:peso,quilo,medir,dieta,pesar|CALCULADORA:conta,números,somar,matemática,tela|CANETA:escrever,tinta,papel,azul,esferográfica|LÁPIS:escrever,grafite,borracha,desenhar,apontar|CADERNO:escrever,escola,folha,anotar,espiral|MOEDA:dinheiro,cara,coroa,troco,metal|GUITARRA:cordas,rock,elétrica,solo,tocar"};
 Object.keys(NEW).forEach(function(t){var ns=[];NEW[t].split("|").forEach(function(s){var a=s.split(":");DECK.push({w:a[0],f:a[1].split(",")});ns.push(a[0])});TH[t]=(TH[t]?TH[t]+",":"")+ns.join(",")});
+var BADC=['NATAL','CARNAVAL','MÁGICA','FANTASMA','VAMPIRO','ZUMBI','BRUXA','SEREIA','UNICÓRNIO','DRAGÃO','HALLOWEEN','FESTA JUNINA','RÉVEILLON','FOGOS DE ARTIFÍCIO','PÁSCOA','SAMBA','FORRÓ','BALADA','BARALHO','CERVEJA','CAIPIRINHA','CACHAÇA','VINHO'],BADF=['natal','papai noel','halloween','carnaval','páscoa','jesus','caipirinha','cachaça','balada','réveillon','são joão','feitiço','mágico','mágica'];
+DECK=DECK.filter(function(c){return BADC.indexOf(c.w)<0}).map(function(c){c.f=c.f.filter(function(f){return BADF.indexOf(f.toLowerCase())<0});return c});
+var T2={};Object.keys(TH).forEach(function(k){T2[k=='🎉 Festas e lazer'?'🎯 Lazer':k]=TH[k].split(',').filter(function(w){return BADC.indexOf(w)<0}).join(',')});TH=T2;
 chips();
+var CA='🎲 Aleatório',Q={},C={},CAM={'🐾 Animais':'Leão,Elefante,Cobra,Golfinho,Pinguim,Águia,Macaco,Tubarão,Girafa,Cavalo,Coruja,Jacaré,Borboleta,Urso,Lobo,Tartaruga','🍕 Comidas':'Pizza,Sushi,Feijoada,Hambúrguer,Lasanha,Churrasco,Tapioca,Pastel,Sorvete,Brigadeiro,Salada,Omelete,Coxinha,Macarrão,Pipoca,Panqueca','🌍 Lugares':'Praia,Hospital,Escola,Aeroporto,Cinema,Biblioteca,Shopping,Estádio,Igreja,Circo,Zoológico,Padaria,Academia,Museu,Floresta,Deserto','👤 Profissões':'Médico,Professor,Bombeiro,Piloto,Cozinheiro,Policial,Advogado,Dentista,Motorista,Pintor,Cantor,Jornalista,Mecânico,Padeiro,Atleta,Detetive','⚽ Esportes e lazer':'Futebol,Natação,Vôlei,Skate,Xadrez,Boxe,Surfe,Basquete,Ciclismo,Tênis,Pescaria,Yoga,Corrida,Camping,Karaokê,Dança','🧰 Objetos':'Tesoura,Relógio,Guarda-chuva,Espelho,Chave,Mochila,Óculos,Violão,Martelo,Lanterna,Cadeira,Geladeira,Celular,Bicicleta,Vassoura,Travesseiro'},QS={'🐾 Animais':'Leão,Cachorro,Elefante,Pinguim,Macaco,Tubarão,Girafa,Cobra,Papagaio,Golfinho,Coruja,Borboleta,Cavalo,Jacaré,Baleia,Urso,Gato,Tartaruga,Zebra,Aranha','🎭 Personagens':'Super-Homem,Batman,Mickey Mouse,Homem-Aranha,Harry Potter,Cinderela,Shrek,Pikachu,Mario,Chapeuzinho Vermelho,Pinóquio,Branca de Neve,Chaves,Cebolinha,Saci Pererê,Peter Pan,Aladdin,Mulher-Maravilha,Homer Simpson,Rei Leão','⭐ Famosos':'Pelé,Neymar,Anitta,Xuxa,Silvio Santos,Ayrton Senna,Michael Jackson,Albert Einstein,Santos Dumont,Gisele Bündchen,Ronaldinho,Ivete Sangalo,Roberto Carlos,Marta,Gustavo Kuerten,Chico Buarque,Bob Marley,Messi,Leonardo da Vinci,Fernanda Montenegro','👤 Profissões':'Médico,Professor,Bombeiro,Piloto,Cozinheiro,Policial,Advogado,Dentista,Motorista,Pedreiro,Cantor,Jornalista,Mecânico,Padeiro,Astronauta,Detetive,Garçom,Carteiro,Fotógrafo,Veterinário','🍎 Comidas':'Pizza,Banana,Feijoada,Hambúrguer,Lasanha,Churrasco,Tapioca,Pastel,Sorvete,Brigadeiro,Melancia,Coxinha,Macarrão,Pipoca,Morango,Chocolate,Açaí,Pão de Queijo,Abacate,Caipirinha','🧰 Objetos':'Tesoura,Relógio,Guarda-chuva,Espelho,Chave,Mochila,Óculos,Violão,Martelo,Lanterna,Cadeira,Geladeira,Celular,Bicicleta,Vassoura,Travesseiro,Microfone,Televisão,Ventilador,Escova de Dentes'},SS={cth:CA,qth:GE},LS={cth:[CA].concat(Object.keys(CAM)),qth:[GE].concat(Object.keys(QS))},ALL=['setup','game','end','cam','qs'];
+function rnd(n){return Math.floor(Math.random()*n)}
+function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=rnd(i+1),t=a[i];a[i]=a[j];a[j]=t}return a}
+function drawChips(id){$(id).innerHTML=LS[id].map(function(n){return `<button class='chip${SS[id]==n?' on':''}' data-n='${n}' onclick='pickOne(this.parentNode.id,this.dataset.n)'>${n}</button>`}).join('')}
+function pickOne(id,n){SS[id]=n;drawChips(id)}
+function view(p,ids,on){ids.forEach(function(i){$(p+i).classList.toggle('hide',i!=on)})}
+function openGame(g){
+  ALL.forEach(function(i){$(i).classList.add('hide')});
+  $('hub').classList.add('hide');$('back').classList.remove('hide');
+  $('ttl').innerHTML={tabu:'Não <span>Pode</span>',cam:'Cama<span>leão</span>',qs:'Quem <span>Sou Eu</span>'}[g];
+  if(g=='tabu')$('setup').classList.remove('hide');
+  if(g=='cam'){$('cam').classList.remove('hide');view('c',[0,1,2],0);drawChips('cth')}
+  if(g=='qs'){$('qs').classList.remove('hide');view('q',[0,1,2],0);drawChips('qth')}
+}
+function home(){
+  clearInterval(G.iv);clearInterval(Q.iv);
+  ALL.forEach(function(i){$(i).classList.add('hide')});
+  $('hub').classList.remove('hide');$('back').classList.add('hide');$('ttl').innerHTML='Jogos <span>em Grupo</span>';
+}
+function camStart(){
+  var n=Math.min(12,Math.max(3,+$('cn').value||5)),ks=Object.keys(CAM),k=SS.cth==CA?ks[rnd(ks.length)]:SS.cth,w=CAM[k].split(',');
+  C={n:n,k:k,w:w,s:w[rnd(w.length)],c:rnd(n),i:0};view('c',[0,1,2],1);camTurn();
+}
+function camTurn(){
+  if(C.i>=C.n)return camPlay();
+  $('c1').innerHTML=`<p>Passe o celular para o</p><h2>Jogador ${C.i+1}</h2><button onclick='camSee()'>Ver minha palavra</button>`;
+}
+function camSee(){
+  var me=C.i==C.c;
+  $('c1').innerHTML=`<p>Tema: <b>${C.k}</b></p><h2 style='color:var(--pri)'>${me?'🦎 Você é o Camaleão':C.s}</h2><p>${me?'Você não sabe a palavra. Descubra pelas dicas e disfarce!':'Dê uma dica sutil, sem entregar a palavra.'}</p><button onclick='C.i++;camTurn()'>Entendi, esconder</button>`;
+}
+function camPlay(){
+  view('c',[0,1,2],2);
+  $('cinfo').innerHTML=`Tema: <b>${C.k}</b><br>Cada um dá <b>uma dica</b>. Começa o <b>Jogador ${rnd(C.n)+1}</b>.`;
+  $('cgrid').innerHTML=C.w.map(function(x){return `<div class='cell'>${x}</div>`}).join('');
+  $('crev').classList.remove('hide');
+}
+function camReveal(){
+  $('cinfo').innerHTML=`🦎 O Camaleão era o <b>Jogador ${C.c+1}</b><br>Palavra secreta: <b>${C.s}</b><br><small style='color:var(--mut)'>Se foi descoberto, ele ainda pode ganhar acertando a palavra.</small>`;
+  $('crev').classList.add('hide');
+}
+function camNew(){view('c',[0,1,2],0)}
+function qsStart(){
+  var ks=Object.keys(QS),ws=SS.qth==GE?ks.map(function(k){return QS[k]}).join(','):QS[SS.qth],n=Math.min(10,Math.max(2,+$('qn').value||4));
+  Q={n:n,t:+$('qt').value||60,sc:Array(n).fill(0),p:0,d:shuf(ws.split(',')),i:0,iv:0,cur:0};qsReady();
+}
+function qsReady(){
+  view('q',[0,1,2],1);$('qgo').classList.remove('hide');$('qplay').classList.add('hide');
+  $('qinfo').innerHTML=`Vez do <b>Jogador ${Q.p+1}</b><br><small style='color:var(--mut)'>Segure o celular na testa. Os outros veem a palavra e respondem só sim ou não.</small>`;
+  $('qtm').textContent=Q.t;$('qtm').className='timer';
+}
+function qsPlay(){
+  Q.left=Q.t;Q.cur=0;$('qgo').classList.add('hide');$('qplay').classList.remove('hide');qsWord();
+  clearInterval(Q.iv);Q.iv=setInterval(function(){Q.left--;$('qtm').textContent=Q.left;$('qtm').className='timer'+(Q.left<=10?' low':'');if(Q.left<=0)qsEnd()},1000);
+}
+function qsWord(){if(Q.i>=Q.d.length){Q.d=shuf(Q.d);Q.i=0}$('qw').textContent=Q.d[Q.i++]}
+function qsHit(ok){if(ok)Q.cur++;qsWord()}
+function qsEnd(){
+  clearInterval(Q.iv);Q.sc[Q.p]+=Q.cur;view('q',[0,1,2],2);
+  $('qres').innerHTML=`Fim da rodada!<br><b>Jogador ${Q.p+1}</b> acertou <b>${Q.cur}</b><p>${Q.sc.map(function(s,i){return 'Jogador '+(i+1)+': <b>'+s+'</b>'}).join('<br>')}</p>`;
+}
+function qsNext(){Q.p=(Q.p+1)%Q.n;qsReady()}
+function foul(){var o=1-G.cur;G.p[o]++;draw();if(G.p[o]>=G.goal){G.cur=o;return finish()}next()}
+var QB=['Harry Potter','Saci Pererê','Cinderela','Branca de Neve','Aladdin','Pinóquio','Peter Pan','Caipirinha'];
+Object.keys(QS).forEach(function(k){QS[k]=QS[k].split(',').filter(function(w){return QB.indexOf(w)<0}).join(',')});
 function start(){
   G={t:[$("t1").value||"Equipe 1",$("t2").value||"Equipe 2"],p:[0,0],sk:[0,0],cur:0,deck:pickDeck(),tm:+$("tm").value||60,goal:+$("goal").value||15,run:false};
   $("setup").classList.add("hide");$("game").classList.remove("hide");draw();ready();
